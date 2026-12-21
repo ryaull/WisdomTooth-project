@@ -1,0 +1,7 @@
+numpy
+pandas
+opencv-python-headless
+scipy
+scikit-learn
+openpyxl
+matplotlib
