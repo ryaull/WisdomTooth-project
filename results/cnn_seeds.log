@@ -1,0 +1,6 @@
+seed 1: test AUC 0.8032 acc 0.7838 sens 0.9061 spec 0.4298 (504s)
+seed 2: test AUC 0.8107 acc 0.7838 sens 0.8788 spec 0.5088 (468s)
+seed 3: test AUC 0.8143 acc 0.5270 sens 0.3818 spec 0.9474 (467s)
+seed 4: test AUC 0.7645 acc 0.7072 sens 0.7273 spec 0.6491 (285s)
+
+AUC across 4 seeds: mean 0.7982 sd 0.0198 min 0.7645 max 0.8143

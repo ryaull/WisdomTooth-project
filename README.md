@@ -9,23 +9,29 @@ held-out test split.
 
 ---
 
-## Headline results
+## What this repository shows
 
-| | AUC | accuracy | sensitivity | specificity |
-|---|---|---|---|---|
-| Always predict "contact" | — | 0.743 | 1.000 | 0.000 |
-| Published features, best standard model | 0.774 | 0.770 | 0.912 | 0.360 |
-| **This work — ensemble (tabular + 2 CNNs)** | **0.816** | 0.687 | 0.639 | 0.825 |
+Two defects in the released dataset, a corrected pipeline, and an honest measurement
+of what performance is achievable once the defects are fixed.
 
-All numbers are on the dataset's **official held-out test split** (n = 444), which
-ships with the data. We did not re-split. Correcting the masks and adding the image
-lifts AUC from 0.774 to 0.816.
+**The headline is a negative result, stated plainly:** correcting the data and adding
+image-based models raises AUC from 0.774 to 0.808 on the official held-out test split,
+but that difference is **not statistically significant** (95% CI [−0.004, +0.074],
+p ≈ 0.08). With 444 test cases a gap this size is within sampling noise. We do not
+claim to have beaten the benchmark.
 
-The source paper's own figures are **not** listed in this table on purpose: they come
-from a different evaluation protocol (Monte Carlo cross-validation over the whole
-dataset), so they are not comparable to a held-out-split number. See
-[Finding 3](#finding-3--partial-replication-of-the-published-results) for a
-like-for-like comparison.
+| | AUC | 95% CI |
+|---|---|---|
+| Always predict "contact" | 0.500 | — |
+| Baseline: released features | 0.774 | [0.720, 0.822] |
+| Corrected pipeline + CNN ensemble | 0.808 | [0.761, 0.852] |
+| **Difference** | **+0.035** | **[−0.004, +0.074]** |
+
+The geometry features we derive from the corrected masks add essentially nothing on
+their own (+0.008, p = 0.69; 33 wins in 50 repeated splits). What does hold up is the
+data-quality work, which does not depend on any model result.
+
+![robustness](figures/fig8_robustness.png)
 
 ![model comparison](figures/fig5_final_models.png)
 
@@ -105,7 +111,21 @@ We are not claiming an error. These are discrepancies we could not resolve from 
 published description, and we have written to the authors for clarification. This
 section will be updated with their response.
 
-## Finding 4 — the honest clinical payoff is small
+## Finding 4 — the fixed-threshold operating point is unstable
+
+Training the same CNN with four different random seeds gives a stable AUC
+(0.798 ± 0.020, range 0.765–0.814) but a wildly unstable operating point at a fixed
+0.5 threshold: sensitivity ranges from 0.38 to 0.91 and specificity from 0.43 to 0.95
+across those four runs. Accuracy ranges from 0.53 to 0.78.
+
+Reporting accuracy, sensitivity and specificity at a fixed threshold from a single
+training run — which is what most papers in this area do — is therefore not meaningful
+for this dataset. Threshold-free measures, or a threshold chosen on a validation set
+and reported with its variance, are the only defensible options.
+
+![seed stability](figures/fig9_seed_stability.png)
+
+## Finding 5 — the honest clinical payoff is small
 
 The point of this task is to decide who needs a CBCT scan. Expressed that way, with
 the best model, on 444 molars of which 330 are true contacts:
@@ -150,6 +170,8 @@ python3 scripts/10_models_v2.py                           # tabular models
 python3 scripts/11_make_arrays.py && python3 scripts/12_cnn.py
 python3 scripts/13_final.py                               # final table + utility
 python3 scripts/15_replicate_protocol.py                  # replicate the paper's protocol
+python3 scripts/16_robustness.py                          # bootstrap CIs, significance
+python3 scripts/17_cnn_seeds.py                           # seed stability
 ```
 
 Scripts `01`–`07` are the exploratory audit and are kept for provenance; `08` onward
@@ -169,7 +191,22 @@ Dataset: https://www.kaggle.com/datasets/tugcetoprak92/contact-dataset
 
 A review of the surrounding literature is in [`docs/literature-review.md`](docs/literature-review.md).
 
+## Summary for a reader in a hurry
+
+1. The released masks use seven grey-level encodings and the value does not identify
+   the anatomy — about half the dataset is effectively label-swapped. **Verified.**
+2. 38.5% of masks hide the molar/canal intersection in a fourth grey level that a
+   three-level reader discards. **Verified.**
+3. Replicating the published protocol reproduces sensitivity closely but not
+   specificity, and the published threshold series is non-monotonic. **Open, authors
+   contacted.**
+4. The fixed-threshold operating point swings enormously with the random seed.
+   **Verified.**
+5. Correcting the data improves AUC by 0.035, which is **not significant** at this
+   sample size. **Negative result.**
+
 ## Status
 
-Exploratory. The findings above are reproducible from this repository; the clinical
-interpretation has not been reviewed by a dental clinician.
+Exploratory. Everything above is reproducible from this repository. The clinical
+interpretation has not been reviewed by a dental clinician, and the replication
+question in Finding 3 is unresolved pending a reply from the original authors.
