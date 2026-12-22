@@ -16,15 +16,16 @@ held-out test split.
 | Always predict "contact" | — | 0.743 | 1.000 | 0.000 |
 | Published features, best standard model | 0.774 | 0.770 | 0.912 | 0.360 |
 | **This work — ensemble (tabular + 2 CNNs)** | **0.816** | 0.687 | 0.639 | 0.825 |
-| Reported in the source paper | — | 0.855 | 0.864 | 0.819 |
 
 All numbers are on the dataset's **official held-out test split** (n = 444), which
-ships with the data. We did not re-split.
+ships with the data. We did not re-split. Correcting the masks and adding the image
+lifts AUC from 0.774 to 0.816.
 
-Two things to take from this table. Correcting the masks and using the image lifts AUC
-from 0.774 to 0.816. And the operating point reported in the source paper is not
-reachable from the released features by any model or threshold we tried — it would
-require an AUC of roughly 0.92, and we measure 0.816.
+The source paper's own figures are **not** listed in this table on purpose: they come
+from a different evaluation protocol (Monte Carlo cross-validation over the whole
+dataset), so they are not comparable to a held-out-split number. See
+[Finding 3](#finding-3--partial-replication-of-the-published-results) for a
+like-for-like comparison.
 
 ![model comparison](figures/fig5_final_models.png)
 
@@ -67,16 +68,42 @@ signal: P(contact | overlap level present) = 0.88, versus 0.66 when it is absent
 
 Pipelines that detect only three levels discard this region entirely.
 
-## Finding 3 — the published operating point is not reproducible
+## Finding 3 — partial replication of the published results
 
-Using the released features and the official split, no model or decision threshold we
-tried reaches the reported combination of 86.4% sensitivity with 81.9% specificity.
+The source paper evaluates with **Monte Carlo cross-validation**: "Thirty experiments
+were conducted for each configuration. In each experiment, random subsampling ...
+was employed by randomly splitting the data into subsets." Configuration ANN3 is an
+80/20 split of the whole dataset; ANN4, ANN5 and ANN6 are the same model read out at
+decision thresholds of 0.75, 0.70 and 0.65.
 
-We also ran the source paper's stated protocol — 30 repeated random 80/20 splits —
-in case the published figures came from resampling rather than the held-out set. That
-raises mean accuracy to about 0.806 and specificity to about 0.43, still well short.
+Replicating that protocol exactly — an MLP on the six released features, 30 random
+80/20 splits over all 1,478 cases, mean metrics — gives:
 
-![roc](figures/fig6_roc_final.png)
+| threshold | config | reported SE | ours | reported SP | ours |
+|---|---|---|---|---|---|
+| 0.50 | ANN3 | 97.39 | 93.62 | 44.91 | **44.20** |
+| 0.65 | ANN6 | 86.36 | **86.03** | 81.92 | 58.16 |
+| 0.70 | ANN5 | 87.07 | 82.51 | 66.59 | 64.14 |
+| 0.75 | ANN4 | 79.14 | 77.34 | 84.29 | 69.69 |
+
+Sensitivity replicates closely across all four thresholds. Specificity replicates at
+0.50 and 0.70 but not at 0.65 and 0.75. Mean AUC over the 30 splits is 0.809.
+
+Two observations about the published table that we cannot resolve from the paper
+alone, and which may explain the gap:
+
+1. **The threshold ordering is not monotonic.** Raising a decision threshold must
+   lower sensitivity and raise specificity. The reported values go 97.39 → 86.36 →
+   87.07 → 79.14 for sensitivity and 44.91 → 81.92 → 66.59 → 84.29 for specificity as
+   the threshold rises. Exchanging the ANN5 and ANN6 rows makes both sequences
+   monotonic, which is consistent with a row transposition in the table.
+2. **ANN3's accuracy is not consistent with its own sensitivity and specificity.** At
+   a contact prevalence of 0.744, SE 97.39 and SP 44.91 imply an accuracy near 83.9%,
+   not the 88.10% reported. The ANN4 and ANN6 rows are internally consistent.
+
+We are not claiming an error. These are discrepancies we could not resolve from the
+published description, and we have written to the authors for clarification. This
+section will be updated with their response.
 
 ## Finding 4 — the honest clinical payoff is small
 
@@ -122,6 +149,7 @@ python3 scripts/09_geometry_v2.py derived/masks_v2 data/raw derived/geometry_v2.
 python3 scripts/10_models_v2.py                           # tabular models
 python3 scripts/11_make_arrays.py && python3 scripts/12_cnn.py
 python3 scripts/13_final.py                               # final table + utility
+python3 scripts/15_replicate_protocol.py                  # replicate the paper's protocol
 ```
 
 Scripts `01`–`07` are the exploratory audit and are kept for provenance; `08` onward
