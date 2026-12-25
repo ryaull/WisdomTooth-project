@@ -222,6 +222,10 @@ The dataset is **not redistributed here**. It is CC BY-NC 4.0, from:
 
 Dataset: https://www.kaggle.com/datasets/tugcetoprak92/contact-dataset
 
+A full plain-English account of the project — the clinical problem, every finding,
+the limitations and what can and cannot be claimed — is in
+[`docs/PROJECT_EXPLAINED.md`](docs/PROJECT_EXPLAINED.md).
+
 A review of the surrounding literature is in [`docs/literature-review.md`](docs/literature-review.md).
 
 ## Summary for a reader in a hurry
