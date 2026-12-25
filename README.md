@@ -159,6 +159,39 @@ calibrated to millimetres; inter-rater agreement on the original annotation was
 Cohen's kappa 0.43 (moderate); and the molar's position within the crop alone predicts
 the label at AUC 0.66, which suggests a cropping artefact a model can exploit.
 
+## Verifying the claims
+
+If you only want to check whether the data-quality findings are real, one command
+does it in under a minute, with no model training:
+
+```bash
+python3 scripts/00_download_data.py          # Kaggle, ~17 MB
+python3 verify.py data/raw
+```
+
+It checks each claim independently and prints PASS or FAIL. Expected output:
+
+```
+  [PASS] CLAIM 1: the masks use several different grey-level encodings
+         found 9 distinct encodings; the five most common are
+         [0, 85, 170]x681, [0, 42, 213]x551, [0, 51, 255]x189, [0, 102, 204]x41, [0, 128, 255]x7
+
+  [PASS] CLAIM 2: the grey value does not identify which structure is which
+         canal is the LOWER grey value in 731 masks (49.5%) and the HIGHER value in
+         745 (50.5%); only 12 masks are shape-ambiguous.
+
+  [PASS] CLAIM 3: a fourth grey level encodes the molar/canal overlap
+         569 of 1478 masks (38.5%) carry a fourth level at a 0.2% area threshold.
+
+  [PASS] CLAIM 4: the official train/test split has no overlapping cases
+         1034 train + 444 test = 1478 unique IDs, 0 appearing in both.
+
+4/4 verifiable claims PASS.
+```
+
+The performance claims (the non-significant AUC difference, the seed instability)
+need model training — see the full pipeline below.
+
 ## Reproducing
 
 ```bash
