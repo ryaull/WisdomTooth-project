@@ -159,6 +159,15 @@ calibrated to millimetres; inter-rater agreement on the original annotation was
 Cohen's kappa 0.43 (moderate); and the molar's position within the crop alone predicts
 the label at AUC 0.66, which suggests a cropping artefact a model can exploit.
 
+## Run it yourself in the browser
+
+No installation needed — open the notebook in Google Colab and press Run All:
+
+**[demo.ipynb — open in Colab](https://colab.research.google.com/github/ryaull/WisdomTooth-project/blob/main/demo.ipynb)**
+
+It downloads the data, demonstrates both defects live, shows the before/after masks,
+trains the models and runs the significance test. About three minutes.
+
 ## Verifying the claims
 
 If you only want to check whether the data-quality findings are real, one command
